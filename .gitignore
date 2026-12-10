@@ -1,0 +1,28 @@
+# Large datasets (download from Kaggle: shrutibhargava94/india-air-quality-data)
+data.csv
+india_air_quality_clean.csv
+
+# R & RStudio temporary/session files
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
+.Rproj.user/
+*.RData
+Rplots.pdf
+
+# Microsoft Office temporary lock files
+~$*.docx
+~$*.xlsx
+*.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# All csv and pdf extension
+*.csv
+*.pdf
+!Big_Data_Final_Project_India_Air_Quality_Report.pdf
