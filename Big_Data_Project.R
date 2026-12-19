@@ -430,3 +430,14 @@ plot(Df$no2[sample_idx], Df$rspm[sample_idx],
 points(cluster_summary$no2, cluster_summary$rspm, col = "white", pch = 19, cex = 2.4)
 points(cluster_summary$no2, cluster_summary$rspm, col = 1:3,     pch = 8,  cex = 1.8, lwd = 2)
 legend("topright", legend = paste("Cluster", 1:3), col = 1:3, pch = 16)
+
+
+
+# ============================== #
+# | 8. EXPORT CLEANED DATASET  | #
+# ============================== #
+
+# 8.1. Save Preprocessed Dataset to CSV
+# • Export the final 417,099 x 11 cleaned dataset without row index numbers for reproducibility and submission.
+# > Write Df to india_air_quality_clean.csv in the working directory.
+write.csv(Df, "india_air_quality_clean.csv", row.names = FALSE)
