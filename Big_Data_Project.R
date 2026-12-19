@@ -376,3 +376,22 @@ train_idx <- sample(1:nrow(Df), 0.8 * nrow(Df))
 train_set <- Df[train_idx, ]
 test_set  <- Df[-train_idx, ]
 cat("Training rows:", nrow(train_set), "| Testing rows:", nrow(test_set), "\n") # Training: 333,679 (80%) | Testing: 83,420 (20%)
+
+
+
+# ================================== #
+# | 6. MULTIPLE LINEAR REGRESSION  | #
+# ================================== #
+
+# 6.1. Model Fitting & Test-Set Evaluation
+# • Predict continuous RSPM from gaseous pollutants (SO2, NO2), area type, and season (Baseline: Industrial Area, Winter).
+# > Fit OLS regression on train_set and compute out-of-sample RMSE, MAE, and R-Squared on test_set.
+lm_model <- lm(rspm ~ so2 + no2 + type + Season, data = train_set)
+summary(lm_model)                                                               # F = 6389, p < 2e-16 | Train R2 = 0.1470 | RSE = 59.66
+
+preds <- predict(lm_model, newdata = test_set)
+rmse  <- sqrt(mean((test_set$rspm - preds)^2))
+mae   <- mean(abs(test_set$rspm - preds))
+r2    <- 1 - sum((test_set$rspm - preds)^2) / sum((test_set$rspm - mean(test_set$rspm))^2)
+cat(sprintf("Test RMSE: %.2f | Test MAE: %.2f | Test R-Squared: %.4f\n",
+            rmse, mae, r2))                                                     # Test RMSE: 59.92 | Test MAE: 44.65 | Test R-Squared: 0.1442
