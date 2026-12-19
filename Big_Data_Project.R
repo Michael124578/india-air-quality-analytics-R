@@ -361,3 +361,18 @@ print(t_result)                                                                 
 anova_model <- aov(no2 ~ type, data = Df)
 summary(anova_model)                                                            # F(4, 417094) = 2364, p < 2e-16
 TukeyHSD(anova_model)                                                           # All 10 pairwise comparisons significant (p adj = 0)
+
+
+
+# =================================== #
+# | 5. MACHINE LEARNING PREPARATION | #
+# =================================== #
+
+# 5.1. Reproducible 80/20 Train-Test Split
+# • Evaluating predictive accuracy on unseen observations prevents overfitting and measures generalization.
+# > Fix random seed (123) and partition Df into 80% training and 20% testing subsets.
+set.seed(123)
+train_idx <- sample(1:nrow(Df), 0.8 * nrow(Df))
+train_set <- Df[train_idx, ]
+test_set  <- Df[-train_idx, ]
+cat("Training rows:", nrow(train_set), "| Testing rows:", nrow(test_set), "\n") # Training: 333,679 (80%) | Testing: 83,420 (20%)
