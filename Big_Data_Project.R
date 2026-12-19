@@ -395,3 +395,38 @@ mae   <- mean(abs(test_set$rspm - preds))
 r2    <- 1 - sum((test_set$rspm - preds)^2) / sum((test_set$rspm - mean(test_set$rspm))^2)
 cat(sprintf("Test RMSE: %.2f | Test MAE: %.2f | Test R-Squared: %.4f\n",
             rmse, mae, r2))                                                     # Test RMSE: 59.92 | Test MAE: 44.65 | Test R-Squared: 0.1442
+
+
+
+# ========================= #
+# | 7. K-MEANS CLUSTERING | #
+# ========================= #
+
+# 7.1. Unsupervised Clustering on Z-Score Scaled Pollutants (k = 3)
+# • Group monitoring records into 3 pollution regimes using the Z-score standardized matrix created in Step 2.15.
+# > Fit K-Means with k = 3, iter.max = 30, and nstart = 10 for stable centroid convergence.
+set.seed(123)
+km_model <- kmeans(pollutants_scaled, centers = 3, iter.max = 30, nstart = 10)
+
+print(km_model$size)                                                            # C1: 76,378 (18.3%) | C2: 253,938 (60.9%) | C3: 86,783 (20.8%)
+cluster_summary <- aggregate(Df[, c("so2", "no2", "rspm")],
+                             by = list(Cluster = km_model$cluster), mean)
+print(cluster_summary)                                                          # C1: Dust/RSPM (207.69) | C2: Baseline (73.39) | C3: Gas/SO2-NO2 (19.49 / 36.88)
+
+bss_ratio <- km_model$betweenss / km_model$totss
+cat(sprintf("K-Means Total Within-SS: %.2f | Variance Explained: %.2f%%\n",
+            km_model$tot.withinss, bss_ratio * 100))                            # Total Within-SS: 614,683.51 | Variance Explained: 50.88%
+
+# 7.2. External Validation & Cluster Visualization
+# • Cross-tabulating unsupervised clusters against CPCB Pollution_Level validates whether clusters capture real severity tiers.
+# > Print the contingency table and plot clusters with centroids on the 5,000-row sample.
+print(table(Pollution_Level = Df$Pollution_Level, Cluster = km_model$cluster))  # C1 is 99.6% Poor; C2 captures 89.1% of Good
+
+plot(Df$no2[sample_idx], Df$rspm[sample_idx],
+     col = km_model$cluster[sample_idx], pch = 16, cex = 0.6,
+     xlim = c(0, 90), ylim = c(0, 400),
+     main = "K-Means Clusters: NO2 vs RSPM (5,000-Row Sample)",
+     xlab = "NO2", ylab = "RSPM")
+points(cluster_summary$no2, cluster_summary$rspm, col = "white", pch = 19, cex = 2.4)
+points(cluster_summary$no2, cluster_summary$rspm, col = 1:3,     pch = 8,  cex = 1.8, lwd = 2)
+legend("topright", legend = paste("Cluster", 1:3), col = 1:3, pch = 16)
