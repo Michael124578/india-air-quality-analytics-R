@@ -252,7 +252,7 @@ h_so2  <- hist(Df$so2, breaks = br_so2, plot = FALSE)
 d_so2  <- density(Df$so2)
 hist(Df$so2, prob = TRUE, col = "lightblue", xlim = c(0, 42),
      ylim = c(0, max(h_so2$density, d_so2$y) * 1.1), breaks = br_so2,
-     main = "SO2 Distribution", xlab = "SO2")
+     main = "SO2 Distribution", xlab = "SO2 (ug/m3)")
 lines(d_so2, col = "red", lwd = 2)
 
 br_no2 <- seq(0, ceiling(max(Df$no2) / 5) * 5, by = 5)
@@ -260,7 +260,7 @@ h_no2  <- hist(Df$no2, breaks = br_no2, plot = FALSE)
 d_no2  <- density(Df$no2)
 hist(Df$no2, prob = TRUE, col = "lightgreen", xlim = c(0, 90),
      ylim = c(0, max(h_no2$density, d_no2$y) * 1.1), breaks = br_no2,
-     main = "NO2 Distribution", xlab = "NO2")
+     main = "NO2 Distribution", xlab = "NO2 (ug/m3)")
 lines(d_no2, col = "blue", lwd = 2)
 
 br_rspm <- seq(0, ceiling(max(Df$rspm) / 10) * 10, by = 10)
@@ -268,21 +268,21 @@ h_rspm  <- hist(Df$rspm, breaks = br_rspm, plot = FALSE)
 d_rspm  <- density(Df$rspm)
 hist(Df$rspm, prob = TRUE, col = "yellow", xlim = c(0, 400),
      ylim = c(0, max(h_rspm$density, d_rspm$y) * 1.1), breaks = br_rspm,
-     main = "RSPM Distribution", xlab = "RSPM")
+     main = "RSPM Distribution", xlab = "RSPM (ug/m3)")
 lines(d_rspm, col = "darkred", lwd = 2)
 
 # 3.2. Spread & Group Comparison: Boxplots
 # • Visual inspection of quartiles and whiskers confirms post-cleaning spread and compares NO2 across land-use zones.
 # > Generate individual pollutant boxplots and a grouped boxplot of NO2 by area type.
 par(mfrow = c(1, 3))
-boxplot(Df$so2,  col = "lightblue",  main = "SO2 Boxplot",  ylab = "SO2")
-boxplot(Df$no2,  col = "lightgreen", main = "NO2 Boxplot",  ylab = "NO2")
-boxplot(Df$rspm, col = "lightcoral", main = "RSPM Boxplot", ylab = "RSPM")
+boxplot(Df$so2,  col = "lightblue",  main = "SO2 Boxplot",  ylab = "SO2 (ug/m3)")
+boxplot(Df$no2,  col = "lightgreen", main = "NO2 Boxplot",  ylab = "NO2 (ug/m3)")
+boxplot(Df$rspm, col = "lightcoral", main = "RSPM Boxplot", ylab = "RSPM (ug/m3)")
 
 par(mfrow = c(1, 1))
 boxplot(no2 ~ type, data = Df, col = rainbow(length(levels(Df$type))),
         ylim = c(0, 95), main = "NO2 Levels by Area Type",
-        xlab = "Area Type", ylab = "NO2")
+        xlab = "Area Type", ylab = "NO2 (ug/m3)", cex.axis = 0.72)
 
 # 3.3. Area Type Breakdown: Pie Chart & Barplot
 # • Monitoring coverage and average particulate pollution may differ substantially by land-use category.
@@ -296,7 +296,8 @@ pie(type_counts, labels = lbls, col = rainbow(length(lbls)),
 avg_rspm_type <- aggregate(Df$rspm, list(Df$type), mean)
 barplot(avg_rspm_type$x, names.arg = avg_rspm_type$Group.1, col = "steelblue",
         ylim = c(0, max(avg_rspm_type$x) * 1.15),
-        main = "Average RSPM by Area Type", ylab = "Average RSPM", las = 1)
+        main = "Average RSPM by Area Type", ylab = "Average RSPM (ug/m3)",
+        las = 1, cex.names = 0.72)
 
 # 3.4. Temporal Trends: Monthly Barplot & Annual Line Plot
 # • Air pollution in India is strongly influenced by monsoon washout, winter inversions, and long-term fuel regulations.
@@ -304,13 +305,13 @@ barplot(avg_rspm_type$x, names.arg = avg_rspm_type$Group.1, col = "steelblue",
 avg_rspm_month <- aggregate(Df$rspm, list(Df$Month), mean)
 barplot(avg_rspm_month$x, names.arg = avg_rspm_month$Group.1, col = "orange",
         ylim = c(0, max(avg_rspm_month$x) * 1.15),
-        main = "Average RSPM per Month", xlab = "Month", ylab = "Average RSPM")
+        main = "Average RSPM per Month", xlab = "Month", ylab = "Average RSPM (ug/m3)")
 
 avg_so2_year <- aggregate(Df$so2, list(Df$Year), mean)
 avg_no2_year <- aggregate(Df$no2, list(Df$Year), mean)
 plot(avg_no2_year$Group.1, avg_no2_year$x, type = "l", col = "blue", lwd = 2,
      ylim = c(0, max(avg_no2_year$x, avg_so2_year$x) + 10),
-     main = "Annual Trend of Average SO2 & NO2", xlab = "Year", ylab = "Concentration")
+     main = "Annual Trend of Average SO2 & NO2", xlab = "Year", ylab = "Concentration (ug/m3)")
 lines(avg_so2_year$Group.1, avg_so2_year$x, col = "red", lwd = 2)
 legend("topright", legend = c("NO2", "SO2"), col = c("blue", "red"), lwd = 2)
 
@@ -324,7 +325,7 @@ print(top10_states)                                                             
 top10_states <- top10_states[order(top10_states$x), ]
 dotchart(top10_states$x, labels = top10_states$Group.1, cex = 0.8,
          col = "darkred", pch = 19,
-         main = "Top 10 States by Average RSPM", xlab = "Average RSPM")
+         main = "Top 10 States by Average RSPM", xlab = "Average RSPM (ug/m3)")
 
 # 3.6. Pollutant Relationship: Scatter Plot & Pearson Correlation Matrix
 # • Plotting all 417,099 points causes severe overplotting, while correlation quantifies linear co-movement across variables.
@@ -335,7 +336,7 @@ Df_sample  <- Df[sample_idx, ]
 
 plot(Df_sample$so2, Df_sample$no2, xlim = c(0, 42), ylim = c(0, 90),
      col = "darkblue", pch = 16, cex = 0.5,
-     main = "SO2 vs NO2 (5,000-Row Sample)", xlab = "SO2", ylab = "NO2")
+     main = "SO2 vs NO2 (5,000-Row Sample)", xlab = "SO2 (ug/m3)", ylab = "NO2 (ug/m3)")
 
 cor_matrix <- round(cor(Df[, c("so2", "no2", "rspm", "Year", "Month")]), 3)
 print(cor_matrix)                                                               # so2-no2: 0.383 | no2-rspm: 0.350 | so2-rspm: 0.193 | so2-Year: -0.176
@@ -426,18 +427,103 @@ plot(Df$no2[sample_idx], Df$rspm[sample_idx],
      col = km_model$cluster[sample_idx], pch = 16, cex = 0.6,
      xlim = c(0, 90), ylim = c(0, 400),
      main = "K-Means Clusters: NO2 vs RSPM (5,000-Row Sample)",
-     xlab = "NO2", ylab = "RSPM")
+     xlab = "NO2 (ug/m3)", ylab = "RSPM (ug/m3)")
 points(cluster_summary$no2, cluster_summary$rspm, col = "white", pch = 19, cex = 2.4)
 points(cluster_summary$no2, cluster_summary$rspm, col = 1:3,     pch = 8,  cex = 1.8, lwd = 2)
 legend("topright", legend = paste("Cluster", 1:3), col = 1:3, pch = 16)
 
 
 
+# ======================================== #
+# | 8. TIME SERIES FORECASTING (SARIMA)  | #
+# ======================================== #
+
+# 8.0. Load Required Time Series Packages (install once if missing)
+# • Required by the course Time Series lab workflow: zoo (rolling stats), tseries (ADF test), forecast (Arima/forecast).
+# > Load libraries (run install.packages(c("zoo", "tseries", "forecast")) once in console if not installed).
+##### install.packages(c("zoo", "tseries", "forecast"))
+library(zoo)
+library(tseries)
+library(forecast)
+
+# 8.1. Step 1: Build Equally Spaced Monthly Time Series (2004-2015)
+# • Earlier years (1987-2003) have sparse RSPM coverage; 2004-2015 provides 12 full years (144 continuous monthly points).
+# > Aggregate monthly national mean RSPM, ensure no missing months, convert to ts(..., frequency = 12), and plot.
+Df_ts <- Df[Df$Year >= 2004 & Df$Year <= 2015, ]
+monthly_rspm <- aggregate(rspm ~ Year + Month, data = Df_ts, FUN = mean)
+
+full_grid <- expand.grid(Month = 1:12, Year = 2004:2015)
+monthly_rspm <- merge(full_grid, monthly_rspm, by = c("Year", "Month"), all.x = TRUE)
+monthly_rspm <- monthly_rspm[order(monthly_rspm$Year, monthly_rspm$Month), ]
+monthly_rspm$rspm <- na.approx(monthly_rspm$rspm, rule = 2)
+
+ts_rspm <- ts(monthly_rspm$rspm, start = c(2004, 1), frequency = 12)
+plot(ts_rspm, type = "l", col = "blue", lwd = 2,
+     main = "Monthly National Average RSPM (2004-2015)",
+     xlab = "Year", ylab = "Average RSPM (ug/m3)")
+
+# 8.2. Step 2: Check Stationarity (Rolling Mean/SD + ADF Test + Differencing)
+# • ARIMA requires a stationary series (constant mean and variance over time).
+# > Apply the lab stationarity helper (12-month rolling mean/SD + Augmented Dickey-Fuller test) to original and differenced series.
+stationarize_series <- function(series, title_text = "Time Series") {
+  cat("\n=================================================\n")
+  cat("Checking stationarity for:", title_text, "\n")
+  cat("=================================================\n")
+  roll_mean <- rollmean(series, k = 12, fill = NA)
+  roll_sd   <- rollapply(series, width = 12, FUN = sd, fill = NA)
+  
+  plot(series, type = "l", col = "blue",
+       main = paste("Rolling Mean & SD -", title_text),
+       xlab = "Year", ylab = "RSPM (ug/m3)")
+  lines(roll_mean, col = "red", lwd = 2)
+  lines(roll_sd,   col = "green", lwd = 2)
+  legend("topleft", legend = c("Original", "Rolling Mean", "Rolling SD"),
+         col = c("blue", "red", "green"), lty = 1, lwd = 2, cex = 0.8)
+  
+  adf <- adf.test(na.omit(series))
+  cat("ADF Statistic:", adf$statistic, "| p-value:", adf$p.value, "\n")
+  print(adf)
+}
+
+stationarize_series(ts_rspm, "Original Monthly RSPM")
+simple_diff <- diff(ts_rspm)
+stationarize_series(simple_diff, "First Difference (Lag 1)")
+
+# 8.3. Step 3: Plot ACF & PACF to Inspect Autocorrelation & Seasonality
+# • Significant spikes at lag 12 confirm annual seasonality and guide (p, d, q)(P, D, Q)[12] selection.
+# > Plot ACF and PACF side by side on the first-differenced series.
+par(mfrow = c(1, 2))
+acf(simple_diff,  main = "ACF - First Differenced RSPM")
+pacf(simple_diff, main = "PACF - First Differenced RSPM")
+par(mfrow = c(1, 1))
+
+# 8.4. Step 4 & 5: Fit Seasonal ARIMA Model & Forecast Next 2 Years (2016-2017)
+# • Fit SARIMA(0,1,1)(0,1,1)[12] matching the lab workflow (d=1 trend differencing, D=1 seasonal differencing).
+# > Inspect accuracy metrics (RMSE, MAE, MAPE, AIC), forecast 24 months ahead, and plot Actual vs Fitted & Forecast.
+ts_model <- Arima(ts_rspm, order = c(0, 1, 1), seasonal = c(0, 1, 1))
+summary(ts_model)
+
+future_rspm <- forecast(ts_model, h = 24)
+plot(future_rspm,
+     main = "24-Month RSPM Forecast (SARIMA)",
+     xlab = "Year", ylab = "Average RSPM (ug/m3)")
+
+plot(ts_rspm, col = "blue", lwd = 2,
+     xlim = c(2004, 2018),
+     ylim = range(c(ts_rspm, fitted(ts_model), future_rspm$mean), na.rm = TRUE),
+     main = "Actual vs Fitted & 2-Year Forecast (RSPM)",
+     xlab = "Year", ylab = "Average RSPM (ug/m3)")
+lines(fitted(ts_model), col = "green", lwd = 2)
+lines(future_rspm$mean, col = "red",   lwd = 2)
+legend("topleft", legend = c("Actual", "Fitted", "Forecast (2016-2017)"),
+       col = c("blue", "green", "red"), lty = 1, lwd = 2, cex = 0.8)
+
+
 # ============================== #
-# | 8. EXPORT CLEANED DATASET  | #
+# | 9. EXPORT CLEANED DATASET  | #
 # ============================== #
 
-# 8.1. Save Preprocessed Dataset to CSV
+# 9.1. Save Preprocessed Dataset to CSV
 # • Export the final 417,099 x 11 cleaned dataset without row index numbers for reproducibility and submission.
 # > Write Df to india_air_quality_clean.csv in the working directory.
 write.csv(Df, "india_air_quality_clean.csv", row.names = FALSE)
