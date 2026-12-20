@@ -451,16 +451,10 @@ library(forecast)
 # > Aggregate monthly national mean RSPM, ensure no missing months, convert to ts(..., frequency = 12), and plot.
 Df_ts <- Df[Df$Year >= 2004 & Df$Year <= 2015, ]
 monthly_rspm <- aggregate(rspm ~ Year + Month, data = Df_ts, FUN = mean)
-
-full_grid <- expand.grid(Month = 1:12, Year = 2004:2015)
-monthly_rspm <- merge(full_grid, monthly_rspm, by = c("Year", "Month"), all.x = TRUE)
 monthly_rspm <- monthly_rspm[order(monthly_rspm$Year, monthly_rspm$Month), ]
-monthly_rspm$rspm <- na.approx(monthly_rspm$rspm, rule = 2)
 
 ts_rspm <- ts(monthly_rspm$rspm, start = c(2004, 1), frequency = 12)
-plot(ts_rspm, type = "l", col = "blue", lwd = 2,
-     main = "Monthly National Average RSPM (2004-2015)",
-     xlab = "Year", ylab = "Average RSPM (ug/m3)")
+plot(ts_rspm, col = "blue", main = "Monthly Average RSPM (2004-2015)", ylab = "RSPM (ug/m3)")
 
 # 8.2. Step 2: Check Stationarity (Rolling Mean/SD + ADF Test + Differencing)
 # • ARIMA requires a stationary series (constant mean and variance over time).
@@ -476,7 +470,7 @@ stationarize_series <- function(series, title_text = "Time Series") {
        main = paste("Rolling Mean & SD -", title_text),
        xlab = "Year", ylab = "RSPM (ug/m3)")
   lines(roll_mean, col = "red", lwd = 2)
-  lines(roll_sd,   col = "green", lwd = 2)
+  lines(roll_sd, col = "green", lwd = 2)
   legend("topleft", legend = c("Original", "Rolling Mean", "Rolling SD"),
          col = c("blue", "red", "green"), lty = 1, lwd = 2, cex = 0.8)
   
@@ -504,20 +498,7 @@ ts_model <- Arima(ts_rspm, order = c(0, 1, 1), seasonal = c(0, 1, 1))
 summary(ts_model)
 
 future_rspm <- forecast(ts_model, h = 24)
-plot(future_rspm,
-     main = "24-Month RSPM Forecast (SARIMA)",
-     xlab = "Year", ylab = "Average RSPM (ug/m3)")
-
-plot(ts_rspm, col = "blue", lwd = 2,
-     xlim = c(2004, 2018),
-     ylim = range(c(ts_rspm, fitted(ts_model), future_rspm$mean), na.rm = TRUE),
-     main = "Actual vs Fitted & 2-Year Forecast (RSPM)",
-     xlab = "Year", ylab = "Average RSPM (ug/m3)")
-lines(fitted(ts_model), col = "green", lwd = 2)
-lines(future_rspm$mean, col = "red",   lwd = 2)
-legend("topleft", legend = c("Actual", "Fitted", "Forecast (2016-2017)"),
-       col = c("blue", "green", "red"), lty = 1, lwd = 2, cex = 0.8)
-
+plot(future_rspm, main = "24-Month RSPM Forecast (SARIMA)", xlab = "Year", ylab = "Average RSPM (ug/m3)")
 
 # ============================== #
 # | 9. EXPORT CLEANED DATASET  | #
