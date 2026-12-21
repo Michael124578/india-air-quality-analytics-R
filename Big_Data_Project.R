@@ -7,6 +7,7 @@
 # ================== #
 
 # 1.1. Set Working Directory & Import csv Dataset File
+#### Update path to your local project folder containing data.csv
 setwd("D:/MICHAEL/PDFs/ASU/Senior-2/Fall 2026/Big-Data Analytics [CSE486]/Project")
 getwd()
 
@@ -448,7 +449,7 @@ library(forecast)
 
 # 8.1. Step 1: Build Equally Spaced Monthly Time Series (2004-2015)
 # • Earlier years (1987-2003) have sparse RSPM coverage; 2004-2015 provides 12 full years (144 continuous monthly points).
-# > Aggregate monthly national mean RSPM, ensure no missing months, convert to ts(..., frequency = 12), and plot.
+# > Aggregate monthly national mean RSPM, sort chronologically, convert to ts(..., frequency = 12), and plot.
 Df_ts <- Df[Df$Year >= 2004 & Df$Year <= 2015, ]
 monthly_rspm <- aggregate(rspm ~ Year + Month, data = Df_ts, FUN = mean)
 monthly_rspm <- monthly_rspm[order(monthly_rspm$Year, monthly_rspm$Month), ]
@@ -493,7 +494,7 @@ par(mfrow = c(1, 1))
 
 # 8.4. Step 4 & 5: Fit Seasonal ARIMA Model & Forecast Next 2 Years (2016-2017)
 # • Fit SARIMA(0,1,1)(0,1,1)[12] matching the lab workflow (d=1 trend differencing, D=1 seasonal differencing).
-# > Inspect accuracy metrics (RMSE, MAE, MAPE, AIC), forecast 24 months ahead, and plot Actual vs Fitted & Forecast.
+# > Inspect accuracy metrics (RMSE, MAE, MAPE, AIC), forecast 24 months ahead, and plot the 24-month forecast.
 ts_model <- Arima(ts_rspm, order = c(0, 1, 1), seasonal = c(0, 1, 1))
 summary(ts_model)
 
